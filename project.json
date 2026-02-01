@@ -1,0 +1,22 @@
+{
+  "langrev": "1",
+  "warnings": [ "no-unused" ],
+  "dependency-search-paths": [ "lib" ],
+  "dependencies": [ "android", "egl" ],
+  "authors": [ "Lucas <lucas>" ],
+  "version": "0.1.0",
+  "sources": [ "src/**" ],
+  "test-sources": [ "test/**" ],
+  "build-dir": "build",
+  "output": "build",
+  "targets": {
+    "C3AndroidDemo": {
+      "type": "dynamic-lib",
+    },
+  },
+  "linked-libraries": [
+      "GLESv2",
+  ],
+  "cpu": "generic",
+  "opt": "O0"
+}

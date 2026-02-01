@@ -1,0 +1,16 @@
+{
+  "provides" : "android",
+  "c-sources": ["csources/android_native_app_glue.c"],
+  "targets" : {
+    "android-aarch64": {
+      "link-args" : [],
+      "dependencies" : [],
+      "linked-libraries": ["android", "log", "c++_shared"],
+    },
+    "android-x86_64": {
+      "link-args" : [],
+      "dependencies" : [],
+      "linked-libraries": ["android", "log", "c++_shared"],
+    },
+  }
+}

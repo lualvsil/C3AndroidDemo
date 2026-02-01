@@ -1,0 +1,70 @@
+module android;
+
+struct AInputQueue {
+	int padd;
+}
+struct AAssetManager {
+	int padd;
+}
+struct AConfiguration {
+	int padd;
+}
+
+
+alias CallbackonAppCmd = fn void(AndroidApp* app, AppCmd cmd);
+alias CallbackonInputEvent = fn void(AndroidApp* app, void* input);
+alias CallbackProcess = fn void(AndroidApp* app, AndroidPollSource* source);
+
+enum AppCmd : int
+{
+	INPUT_CHANGED,
+	INIT_WINDOW,
+	TERM_WINDOW,
+    WINDOW_RESIZED,
+	WINDOW_REDRAW_NEEDED,
+	CONTENT_RECT_CHANGED,
+	GAINED_FOCUS,
+	LOST_FOCUS,
+    CONFIG_CHANGED,
+    LOW_MEMORY,
+    START,
+    RESUME,
+    SAVE_STATE,
+    PAUSE,
+    STOP,
+    DESTROY
+}
+
+struct AndroidApp
+{
+	void* userData;
+	CallbackonAppCmd onAppCmd;
+	CallbackonInputEvent onInputEvent;
+	ANativeActivity* activity;
+	AConfiguration* config;
+	void* savedState;
+	int savedStateSize;
+	ALooper* alooper;
+	AInputQueue* inputQueue;
+	ANativeWindow* window;
+	ARect contentRect;
+	AppCmd activityState;
+	int destroyRequested;
+}
+
+struct AndroidPollSource
+{
+	int id;
+	AndroidApp* app;
+	CallbackProcess process;
+}
+
+enum LooperId : (int value)
+{
+    LOOPER_ID_MAIN = 1,
+    LOOPER_ID_INPUT = 2,
+    LOOPER_ID_USER = 3,
+}
+
+extern fn void android_main(AndroidApp* app);
+

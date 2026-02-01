@@ -1,0 +1,302 @@
+module android;
+
+alias JavaVM = void*;
+alias JNIEnv = void*;
+alias Jobject = void*;
+
+alias OnStartCallback = fn void(ANativeActivity* activity);
+alias OnResumeCallback = fn void(ANativeActivity* activity);
+alias OnSaveInstanceStateCallback = fn void(ANativeActivity* activity, usz* outSize);
+alias OnPauseCallback = fn void(ANativeActivity* activity);
+alias OnStopCallback = fn void(ANativeActivity* activity);
+alias OnDestroyCallback = fn void(ANativeActivity* activity);
+alias OnWindowFocusChangedCallback = fn void(ANativeActivity* activity, int hasFocus);
+alias OnNativeWindowCreatedCallback = fn void(ANativeActivity* activity, ANativeWindow* window);
+alias OnNativeWindowResizedCallback = fn void(ANativeActivity* activity, ANativeWindow* window);
+alias OnNativeWindowRedrawNeededCallback = fn void(ANativeActivity* activity, ANativeWindow* window);
+alias OnNativeWindowDestroyedCallback = fn void(ANativeActivity* activity, ANativeWindow* window);
+alias OnInputQueueCreatedCallback = fn void(ANativeActivity* activity, AInputQueue* queue);
+alias OnInputQueueDestroyedCallback = fn void(ANativeActivity* activity, AInputQueue* queue);
+alias OnContentRectChangedCallback = fn void(ANativeActivity* activity, ARect* rect);
+alias OnConfigurationChangedCallback = fn void(ANativeActivity* activity);
+alias OnLowMemoryCallback = fn void(ANativeActivity* activity);
+
+struct ANativeActivityCallbacks
+{
+	/**
+     * NativeActivity has started.  See Java documentation for Activity.onStart()
+     * for more information.
+     */
+	OnStartCallback onStart;
+	
+    /**
+     * NativeActivity has resumed.  See Java documentation for Activity.onResume()
+     * for more information.
+     */
+	OnResumeCallback onResume;
+	
+    /**
+     * Framework is asking NativeActivity to save its current instance state.
+     * See Java documentation for Activity.onSaveInstanceState() for more
+     * information.  The returned pointer needs to be created with malloc();
+     * the framework will call free() on it for you.  You also must fill in
+     * outSize with the number of bytes in the allocation.  Note that the
+     * saved state will be persisted, so it can not contain any active
+     * entities (pointers to memory, file descriptors, etc).
+     */
+	OnSaveInstanceStateCallback onSaveInstanceState;
+	
+    /**
+     * NativeActivity has paused.  See Java documentation for Activity.onPause()
+     * for more information.
+     */
+	OnPauseCallback onPause;
+	
+    /**
+     * NativeActivity has stopped.  See Java documentation for Activity.onStop()
+     * for more information.
+     */
+	OnStopCallback onStop;
+	
+    /**
+     * NativeActivity is being destroyed.  See Java documentation for Activity.onDestroy()
+     * for more information.
+     */
+	OnDestroyCallback onDestroy;
+	
+    /**
+     * Focus has changed in this NativeActivity's window.  This is often used,
+     * for example, to pause a game when it loses input focus.
+     */
+	OnWindowFocusChangedCallback onWindowFocusChanged;
+	
+    /**
+     * The drawing window for this native activity has been created.  You
+     * can use the given native window object to start drawing.
+     */
+	OnNativeWindowCreatedCallback onNativeWindowCreated;
+	
+    /**
+     * The drawing window for this native activity has been resized.  You should
+     * retrieve the new size from the window and ensure that your rendering in
+     * it now matches.
+     */
+	OnNativeWindowResizedCallback onNativeWindowResized;
+	
+    /**
+     * The drawing window for this native activity needs to be redrawn.  To avoid
+     * transient artifacts during screen changes (such resizing after rotation),
+     * applications should not return from this function until they have finished
+     * drawing their window in its current state.
+     */
+	OnNativeWindowRedrawNeededCallback onNativeWindowRedrawNeeded;
+    
+    /**
+     * The drawing window for this native activity is going to be destroyed.
+     * You MUST ensure that you do not touch the window object after returning
+     * from this function: in the common case of drawing to the window from
+     * another thread, that means the implementation of this callback must
+     * properly synchronize with the other thread to stop its drawing before
+     * returning from here.
+     */
+	OnNativeWindowDestroyedCallback onNativeWindowDestroyed;
+    
+    /**
+     * The input queue for this native activity's window has been created.
+     * You can use the given input queue to start retrieving input events.
+     */
+	OnInputQueueCreatedCallback onInputQueueCreated;
+    
+    /**
+     * The input queue for this native activity's window is being destroyed.
+     * You should no longer try to reference this object upon returning from this
+     * function.
+     */
+	OnInputQueueDestroyedCallback onInputQueueDestroyed;
+    
+    /**
+     * The rectangle in the window in which content should be placed has changed.
+     */
+	OnContentRectChangedCallback onContentRectChanged;
+    
+    /**
+     * The current device AConfiguration has changed.  The new configuration can
+     * be retrieved from assetManager.
+     */
+	OnConfigurationChangedCallback onConfigurationChanged;
+    
+    /**
+     * The system is running low on memory.  Use this callback to release
+     * resources you do not need, to help the system avoid killing more
+     * important processes.
+     */
+	OnLowMemoryCallback onLowMemory;
+}
+
+struct ANativeActivity {
+	/**
+     * Pointer to the callback function table of the native application.
+     * You can set the functions here to your own callbacks.  The callbacks
+     * pointer itself here should not be changed; it is allocated and managed
+     * for you by the framework.
+     */
+	ANativeActivityCallbacks* callbacks;
+	
+    /**
+     * The global handle on the process's Java VM.
+     */
+    JavaVM* vm;
+
+    /**
+     * JNI context for the main thread of the app.  Note that this field
+     * can ONLY be used from the main thread of the process; that is, the
+     * thread that calls into the ANativeActivityCallbacks.
+     */
+    JNIEnv* env;
+
+    /**
+     * The NativeActivity object handle.
+     *
+     * IMPORTANT NOTE: This member is mis-named. It should really be named
+     * 'activity' instead of 'clazz', since it's a reference to the
+     * NativeActivity instance created by the system for you.
+     *
+     * We unfortunately cannot change this without breaking NDK
+     * source-compatibility.
+     */
+    Jobject clazz;
+
+    /**
+     * Path to this application's internal data directory.
+     */
+    char* internalDataPath;
+
+    /**
+     * Path to this application's external (removable/mountable) data directory.
+     */
+    char* externalDataPath;
+
+    /**
+     * The platform's SDK version code.
+     */
+    int sdkVersion;
+
+    /**
+     * This is the native instance of the application.  It is not used by
+     * the framework, but can be set by the application to its own instance
+     * state.
+     */
+    void* instance;
+
+    /**
+     * Pointer to the Asset Manager instance for the application.  The application
+     * uses this to access binary assets bundled inside its own .apk file.
+     */
+    AAssetManager* assetManager;
+
+    /**
+     * Available starting with Honeycomb: path to the directory containing
+     * the application's OBB files (if any).  If the app doesn't have any
+     * OBB files, this directory may not exist.
+     */
+    char* obbPath;
+}
+
+
+/**
+ * This is the function that must be in the native code to instantiate the
+ * application's native activity.  It is called with the activity instance (see
+ * above); if the code is being instantiated from a previously saved instance,
+ * the savedState will be non-NULL and point to the saved data.  You must make
+ * any copy of this data you need -- it will be released after you return from
+ * this function.
+ */
+alias ANativeActivity_createFunc = fn void(ANativeActivity* activity,
+         void* savedState, usz savedStateSize);
+
+/**
+ * The name of the function that NativeInstance looks for when launching its
+ * native code.  This is the default function that is used, you can specify
+ * "android.app.func_name" string meta-data in your manifest to use a different
+ * function.
+ */
+extern fn void nativeActivity_onCreate(ANativeActivity* activity,
+         void* savedState, usz savedStateSize) @cname("ANativeActivity_onCreate");
+
+/**
+ * Finish the given activity.  Its finish() method will be called, causing it
+ * to be stopped and destroyed.  Note that this method can be called from
+ * *any* thread; it will send a message to the main thread of the process
+ * where the Java finish call will take place.
+ */
+extern fn void ANativeActivity.finish(ANativeActivity* activity) @cname("ANativeActivity_finish");
+
+/**
+ * Change the window format of the given activity.  Calls getWindow().setFormat()
+ * of the given activity.  Note that this method can be called from
+ * *any* thread; it will send a message to the main thread of the process
+ * where the Java finish call will take place.
+ */
+extern fn void ANativeActivity.setWindowFormat(ANativeActivity* activity, int format) @cname("ANativeActivity_setWindowFormat");
+
+/**
+ * Change the window flags of the given activity.  Calls getWindow().setFlags()
+ * of the given activity.  Note that this method can be called from
+ * *any* thread; it will send a message to the main thread of the process
+ * where the Java finish call will take place.  See window.h for flag constants.
+ */
+extern fn void ANativeActivity.setWindowFlags(ANativeActivity* activity, uint addFlags, uint removeFlags) @cname("ANativeActivity_setWindowFlags");
+
+/**
+ * Flags for ANativeActivity_showSoftInput; see the Java InputMethodManager
+ * API for documentation.
+ */
+enum ANativeActivtityShowSoftInput : int (uint value)
+{
+    /**
+     * Implicit request to show the input window, not as the result
+     * of a direct request by the user.
+     */
+    IMPLICIT = 0x0001,
+
+    /**
+     * The user has forced the input method open (such as by
+     * long-pressing menu) so it should not be closed until they
+     * explicitly do so.
+     */
+    FORCED = 0x0002,
+}
+
+/**
+ * Show the IME while in the given activity.  Calls InputMethodManager.showSoftInput()
+ * for the given activity.  Note that this method can be called from
+ * *any* thread; it will send a message to the main thread of the process
+ * where the Java finish call will take place.
+ */
+extern fn void ANativeActivity.showSoftInput(ANativeActivity* activity, uint flags) @cname("ANativeActivity_showSoftInput");
+
+/**
+ * Flags for ANativeActivity_hideSoftInput; see the Java InputMethodManager
+ * API for documentation.
+ */
+enum ANativeActivityHideSoftInput : int (uint value)
+{
+    /**
+     * The soft input window should only be hidden if it was not
+     * explicitly shown by the user.
+     */
+    IMPLICIT_ONLY = 0x0001,
+    /**
+     * The soft input window should normally be hidden, unless it was
+     * originally shown with {@link ANATIVEACTIVITY_SHOW_SOFT_INPUT_FORCED}.
+     */
+    NOT_ALWAYS = 0x0002,
+}
+
+/**
+ * Hide the IME while in the given activity.  Calls InputMethodManager.hideSoftInput()
+ * for the given activity.  Note that this method can be called from
+ * *any* thread; it will send a message to the main thread of the process
+ * where the Java finish call will take place.
+ */
+extern fn void ANativeActivity.hideSoftInput(ANativeActivity* activity, uint flags) @cname("ANativeActivity_hideSoftInput");

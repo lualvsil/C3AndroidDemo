@@ -1,0 +1,31 @@
+module egl;
+
+alias EGLNativeDisplayType = void*;
+alias EGLNativePixmapType = void*;
+alias EGLNativeWindowType = void*;
+
+alias EGLint = int;
+alias EGLBoolean = uint;
+alias EGLenum = uint;
+alias EGLAttrib = int*;
+alias EGLClientBuffer = void*;
+alias EGLConfig = void*;
+alias EGLContext = void*;
+alias EGLDeviceEXT = void*;
+alias EGLDisplay = void*;
+alias EGLImage = void*;
+alias EGLSurface = void*;
+alias EGLSync = void*;
+alias EGLTime = ulong;
+alias EGLImageKHR = void*;
+alias EGLLabelKHR = void*;
+alias EGLObjectKHR = void*;
+alias EGLOutputLayerEXT = void*;
+alias EGLOutputPortEXT = void*;
+alias EGLStreamKHR = void*;
+alias EGLSyncKHR = void*;
+alias EGLSyncNV = void*;
+alias EGLAttribKHR = int*;
+alias EGLTimeKHR = long;
+alias EGLnsecsANDROID = long;
+alias EGLulongKHR = long;
