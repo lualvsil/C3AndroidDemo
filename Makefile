@@ -73,6 +73,6 @@ install: sign
 
 .PHONY: all build_native compile_resources link_apk embed_libs zipalign sign install
 
-
+# This line runs my Loader, not necessary for testing the triangle
 run: build_native
-	am start -n com.cn.cnloader/.LoaderActivity --es libPath content://com.termux.documents/document/%2Fdata%2Fdata%2Fcom.termux%2Ffiles%2Fhome%2FC3AndroidDemo%2Fbuild%2FC3AndroidDemo.so
+	./loader.sh
