@@ -3,10 +3,7 @@ module c3androiddemo;
 import std::io;
 import android;
 import egl;
-
-const uint GL_COLOR_BUFFER_BIT = 0x4000;
-extern fn void glClearColor(float, float, float, float);
-extern fn void glClear(uint);
+import gl;
 
 struct Engine
 {
@@ -80,6 +77,62 @@ fn int Engine.init_display(&self)
     
     self.animating = true;
     
+    
+    // Setup OpenGL
+    const float[] VERTEXES = {
+    	   0,  0.5,
+    	 0.5, -0.5,
+    	-0.5, -0.5
+    };
+    const float[] COLORS = {
+    	1.0, 0.0, 1.0, 1.0,
+    	0.0, 1.0, 0.0, 1.0,
+    	0.0, 0.0, 1.0, 1.0,
+    };
+    
+    const ZString VERTEX_SHADER = `
+	attribute vec4 position;
+	attribute vec4 color;
+	varying vec4 vcolor;
+	void main()
+	{
+		gl_Position = vec4(position.xyz, 1.0);
+		vcolor = color;
+	}`;
+
+	const ZString FRAGMENT_SHADER = `
+	precision mediump float;
+	varying vec4 vcolor;
+	void main()
+	{
+	gl_FragColor = vec4 (vcolor.xyz, 1.0);
+	}`;
+	
+	uint vertex = gl::createShader(gl::VERTEX_SHADER);
+	gl::shaderSource(vertex, 1, &VERTEX_SHADER, null);
+	gl::compileShader(vertex);
+	
+	uint fragment = gl::createShader(gl::FRAGMENT_SHADER);
+	gl::shaderSource(fragment, 1, &FRAGMENT_SHADER, null);
+	gl::compileShader(fragment);
+	
+	// Combine shaders into program
+	uint program = gl::createProgram();
+	gl::attachShader(program, vertex);
+	gl::attachShader(program, fragment);
+	gl::linkProgram(program);
+	// Use it
+	gl::useProgram(program);
+	
+	// Point position attribute to vertexes
+	int position = gl::getAttribLocation(program, "position");
+	gl::enableVertexAttribArray(position);
+	gl::vertexAttribPointer(position, 2, gl::CFLOAT, gl::FALSE, 0, VERTEXES);
+	// Point color attribute to colors
+	int color = gl::getAttribLocation(program, "color");
+	gl::enableVertexAttribArray(color);
+	gl::vertexAttribPointer(color, 4, gl::CFLOAT, gl::FALSE, 0, COLORS);
+    
     return 0;
 }
 
@@ -103,12 +156,16 @@ fn void Engine.term_display(&self)
     self.display = egl::NO_DISPLAY;
     self.surface = egl::NO_SURFACE;
     self.context = egl::NO_CONTEXT;
+    
+    // Setup OpenGL
 }
 
 fn void Engine.draw(self)
 {
-	glClearColor(1, 0, 0, 1);
-    glClear(GL_COLOR_BUFFER_BIT);
+	gl::clearColor(0.5, 0.7, 0.85, 1);
+    gl::clear(gl::COLOR_BUFFER_BIT);
+    
+    gl::drawArrays(gl::TRIANGLES, 0, 3);
     
     egl::swapBuffers(self.display, self.surface);
 }

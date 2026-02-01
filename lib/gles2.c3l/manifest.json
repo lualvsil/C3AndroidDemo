@@ -1,0 +1,16 @@
+{
+  "provides" : "gles2",
+  "c-sources": [],
+  "targets" : {
+    "android-aarch64": {
+      "link-args" : [],
+      "dependencies" : [],
+      "linked-libraries": ["GLESv2"],
+    },
+    "android-x86_64": {
+      "link-args" : [],
+      "dependencies" : [],
+      "linked-libraries": ["GLESv2"],
+    },
+  }
+}

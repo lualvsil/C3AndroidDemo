@@ -38,9 +38,11 @@ make
 Tested on:
 - linux-aarch64 (Termux on Android)
 
+## Screenshot
+
+![OpenGL ES triangle on Android](screenshot/triangle.png)
+
 ## Notes
 
-- This project currently uses a temporary linker workaround for NDK r29 layout changes.
-- An extra `-L` path is added to the C3 linker invocation.
-- This acknowledges the new sysroot layout used by recent NDK versions.
-- A fork of C3 is currently required with Android-specific fixes.
+- Uses a temporary linker workaround for NDK r29 sysroot layout changes.
+- Requires a fork of C3 with Android-specific fixes (see above).
