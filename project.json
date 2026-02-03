@@ -2,7 +2,7 @@
   "langrev": "1",
   "warnings": [ "no-unused" ],
   "dependency-search-paths": [ "lib" ],
-  "dependencies": [ "android", "egl", "gles2" ],
+  "dependencies": [ "android", "egl", "gl" ],
   "authors": [ "Lucas <lucas>" ],
   "version": "0.1.0",
   "sources": [ "src/**" ],

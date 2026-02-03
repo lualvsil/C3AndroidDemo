@@ -2,15 +2,7 @@
   "provides" : "egl",
   "c-sources": [],
   "targets" : {
-    "android-aarch64": {
-      "link-args" : [],
-      "dependencies" : [],
-      "linked-libraries": ["EGL"],
-    },
-    "android-x86_64": {
-      "link-args" : [],
-      "dependencies" : [],
-      "linked-libraries": ["EGL"],
-    },
+    "android-aarch64": {},
+    "android-x86_64": {},
   }
 }

@@ -1,6 +1,7 @@
 module c3androiddemo;
 
 import std::io;
+import libc;
 import android;
 import egl;
 import gl;
@@ -15,6 +16,7 @@ struct Engine
 	bool animating;
 }
 
+
 fn int Engine.init_display(&self)
 {
     EGLint[] attribs =
@@ -27,7 +29,7 @@ fn int Engine.init_display(&self)
         egl::NONE,
     };
 
-    EGLDisplay display;;
+    EGLDisplay display;
     if ((display = egl::getDisplay(egl::DEFAULT_DISPLAY)) == egl::NO_DISPLAY)
     {
         return -1;
@@ -127,11 +129,11 @@ fn int Engine.init_display(&self)
 	// Point position attribute to vertexes
 	int position = gl::getAttribLocation(program, "position");
 	gl::enableVertexAttribArray(position);
-	gl::vertexAttribPointer(position, 2, gl::CFLOAT, gl::FALSE, 0, VERTEXES);
+	gl::vertexAttribPointer(position, 2, gl::FLOAT, gl::FALSE, 0, VERTEXES);
 	// Point color attribute to colors
 	int color = gl::getAttribLocation(program, "color");
 	gl::enableVertexAttribArray(color);
-	gl::vertexAttribPointer(color, 4, gl::CFLOAT, gl::FALSE, 0, COLORS);
+	gl::vertexAttribPointer(color, 4, gl::FLOAT, gl::FALSE, 0, COLORS);
     
     return 0;
 }
@@ -195,6 +197,13 @@ fn void android_main(AndroidApp* app) @export("android_main")
 	
 	app.userData = &engine;
 	app.onAppCmd = &onAppCmd;
+	
+	// Load EGL
+	void* eglHandler = libc::dlopen("/system/lib64/libEGL.so", libc::RTLD_LAZY);
+	egl::getProcAddress = libc::dlsym(eglHandler, "eglGetProcAddress");
+	libc::dlclose(eglHandler);
+	if (!egl::loadSymbols(fn void*(char* name) => egl::getProcAddress(name))) return;
+	if (!gl::loadSymbols(egl::getProcAddress)) return;
 	
 	while (1)
 	{
