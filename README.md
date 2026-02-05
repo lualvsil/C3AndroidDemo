@@ -1,21 +1,26 @@
 Experimental Android native application written in pure C3.
 
+## Status
+
+The Android bindings currently included in this repository are **minimal and experimental**.
+
+They only cover the bare minimum required to:
+- Create a native window
+- Configure buffers (e.g. setBuffersGeometry)
+- Poll events (e.g. pollOnce)
+
+Work is in progress on a more complete Android NDK wrapper for C3, replacing the current minimal bindings.
+
 ## Requirements
 
  - Android SDK (build-tools + platforms)
  - Android NDK r29+
- - C3 compiler (fork with Android fixes)
 
 ## C3 Compiler
 
-This project currently requires a fork of C3 with Android-specific fixes:
+This project now works with the **official C3 compiler**.
 
-- Fork: [C3 Android fixes](https://github.com/Book-reader/c3c)
-- Branch: fix-termux
-
-These fixes are required to support:
-- Android NDK r29 sysroot layout
-- linux-aarch64 host (Termux)
+No fork is required.
 
 ## Environment variables
 
@@ -41,8 +46,3 @@ Tested on:
 ## Screenshot
 
 ![OpenGL ES triangle on Android](screenshot/triangle.png)
-
-## Notes
-
-- Uses a temporary linker workaround for NDK r29 sysroot layout changes.
-- Requires a fork of C3 with Android-specific fixes (see above).
